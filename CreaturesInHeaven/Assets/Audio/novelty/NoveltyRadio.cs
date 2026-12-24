@@ -12,8 +12,8 @@ public class NoveltyRadio : UdonSharpBehaviour
 {
     // config
     [Header("Config")]
-    public Color TextColor = Color.white;
-    public Color FadeColor = Color.gray;
+    public Color textColor = Color.white;
+    public Color fadeColor = Color.gray;
     public AudioClip[] clips;
     public TextAsset[] subtitles;
     public TextAsset colors;
@@ -21,7 +21,6 @@ public class NoveltyRadio : UdonSharpBehaviour
     public AudioClip stopOneshot;
     public float oneShotVolume = 0.5f;
     public int maxSubtitleLinesOnScreen = 8; // max number of subtitle lines on screen at a time.
-    //public float showSubtitlesRange = 5; // how close the player needs to be to see subtitles
     public float subtitleHoldTime = 10; // how long to hold subtitles after the clip stops.
     public AudioSource audioSource;
     public AudioSource audioSourceMisc;
@@ -31,10 +30,6 @@ public class NoveltyRadio : UdonSharpBehaviour
     public GameObject subtitlesRootObject;
     public Transform subtitlesLinesParent;
     public GameObject subtitlesLinePrefab;
-
-
-    //public string[] planeNames;
-    //public Color[] planeColors;
 
     // internal
     [Header("Internal")]
@@ -59,19 +54,19 @@ public class NoveltyRadio : UdonSharpBehaviour
     }
 
     [NetworkCallable]
-    public void SetupLateJoiner(int player, int[] Order, int CurrentEntry, float CurrentTime, bool playing)
+    public void SetupLateJoiner(int player, int[] Order, int currentEntry, float currentTime, bool playing)
     {
         _Log("SetupLateJoiner");
         if (Networking.LocalPlayer.playerId != player)
             return;
 
         this.order = Order;
-        this.currentIndex = CurrentEntry;
-        this.currentTime = CurrentTime;
+        this.currentIndex = currentEntry;
+        this.currentTime = currentTime;
         this.playing = playing;
         if (playing)
         {
-            StartPlaying(CurrentEntry, CurrentTime);
+            StartPlaying(currentEntry, currentTime);
         }
     }
 
@@ -97,36 +92,12 @@ public class NoveltyRadio : UdonSharpBehaviour
         audioSource.clip = entries[order[index]].clip;
         audioSource.Play();
         audioSource.time = time;
-
-        if (time > 0) // we're starting in the middle, so we need to force the subtitle state
-        {
-            //_ForceSubtitleState();
-        }
     }
 
     public void _Log(string message)
     {
-        Debug.Log("Novelty Radio: " + message);
+        //Debug.Log("Novelty Radio: " + message);
     }
-
-    //public void _ForceSubtitleState()
-    //{
-    //    _ClearSubtitles();
-    //
-    //    NoveltyRadioEntry currentEntry = entries[order[currentIndex]];
-    //    for (int i = 0; i < currentEntry.cueText.Length; i++)
-    //    {
-    //        // if we caught up
-    //        if (currentEntry.cueStart[i] >= currentTime)
-    //            break;
-    //
-    //        bool faded = currentEntry.cueStart[i] + currentEntry.cueDuration[i] >= currentTime;
-    //
-    //        _AddLine(currentEntry, currentSubtitleIndex, true);
-    //
-    //        currentSubtitleIndex = i;
-    //    }
-    //}
 
     NoveltyRadioSubtitleLine line;
     public void _AddLine(NoveltyRadioEntry entry, int i, bool startFaded)
@@ -199,17 +170,11 @@ public class NoveltyRadio : UdonSharpBehaviour
                     entry.clip = clips[i];
                     entries[idx] = entry;
                     entry._ParseSRT(subtitles[j].text, colors.text);
-                    //found = true;
                     idx++;
 
                     break;
                 }
             }
-
-            //if (!found)
-            //{
-            //    _Log(entry.name + " is missing subtitles");
-            //}
         }
 
         NoveltyRadioEntry[] entriesTemp = new NoveltyRadioEntry[idx];
@@ -236,21 +201,8 @@ public class NoveltyRadio : UdonSharpBehaviour
         }
     }
 
-    // Only way to (afaik) to 100% guarnatee enter/exit events fire is to do it in Update()
-    //bool playerInRange = false;
-    //bool prevPlayerInRange = false;
     public void Update()
     {
-        //playerInRange = Vector3.Distance(Networking.LocalPlayer.GetPosition(), this.transform.position) < showSubtitlesRange;
-        //
-        //if (prevPlayerInRange != playerInRange)
-        //{
-        //    if (playerInRange)
-        //        _OnPlayerEntered();
-        //    else
-        //        _OnPlayerExited();
-        //}
-
         if (audioSource.isPlaying)
             currentTime = audioSource.time;
 
@@ -286,14 +238,6 @@ public class NoveltyRadio : UdonSharpBehaviour
     }
 
     float stoppedPlayingDelay = 0;
-    
-    //public void _OnPlayerEntered()
-    //{
-    //}
-    //
-    //public void _OnPlayerExited()
-    //{
-    //}
 
     public override void Interact()
     {

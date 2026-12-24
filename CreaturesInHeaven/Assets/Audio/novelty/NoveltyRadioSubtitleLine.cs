@@ -30,9 +30,9 @@ public class NoveltyRadioSubtitleLine : UdonSharpBehaviour
 
         text.text = entry.cueText[i];
 
-        text.color = radio.TextColor;
+        text.color = radio.textColor;
         if (startFaded)
-            text.color = radio.FadeColor;
+            text.color = radio.fadeColor;
     }
 
     public void _Fade()
@@ -40,6 +40,6 @@ public class NoveltyRadioSubtitleLine : UdonSharpBehaviour
         timerID--;
 
         if(timerID == 0) // all events have been consumed
-            text.color = radio.FadeColor;
+            text.color = radio.fadeColor;
     }
 }

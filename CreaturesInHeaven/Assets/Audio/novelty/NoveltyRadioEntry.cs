@@ -7,9 +7,6 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 
-// append
-// replace
-
 public class NoveltyRadioEntry : UdonSharpBehaviour
 {
     public AudioClip clip;

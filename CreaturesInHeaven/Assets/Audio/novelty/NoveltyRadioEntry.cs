@@ -7,7 +7,6 @@ using UnityEngine;
 using VRC.SDKBase;
 using VRC.Udon;
 
-
 // append
 // replace
 
@@ -22,6 +21,9 @@ public class NoveltyRadioEntry : UdonSharpBehaviour
 
     Color _HexToColor(string hex)
     {
+        if (!(hex.Length == 6 || hex.Length == 7))
+            return Color.white;
+
         if (hex.StartsWith("#"))
             hex = hex.Substring(1);
 
@@ -56,9 +58,18 @@ public class NoveltyRadioEntry : UdonSharpBehaviour
         string[] colorNames = new string[colorList.Length];
         for (int i = 0; i < colorList.Length; i++)
         {
+            colorNames[i] = "";
+            colors[i] = Color.white;
+
+            if (!colorList[i].Contains(","))
+                continue;
+
             string[] line = colorList[i].Split(",");
             string name = line[0].Trim();
             string color = line[1].Trim();
+
+            if (!color.StartsWith("#"))
+                continue;
 
             colorNames[i] = name;
             colors[i] = _HexToColor(color);

@@ -12,6 +12,8 @@ public class NoveltyRadio : UdonSharpBehaviour
 {
     // config
     [Header("Config")]
+    public Color TextColor = Color.white;
+    public Color FadeColor = Color.gray;
     public AudioClip[] clips;
     public TextAsset[] subtitles;
     public TextAsset colors;
@@ -139,7 +141,7 @@ public class NoveltyRadio : UdonSharpBehaviour
             line = newLine.GetComponent<NoveltyRadioSubtitleLine>();
         }
 
-        line._Initialize(entry, i, startFaded, replace);
+        line._Initialize(this, entry, i, startFaded, replace);
 
         // If we have more lines than max, destroy an old one.
         if (subtitlesLinesParent.childCount > maxSubtitleLinesOnScreen && subtitlesLinesParent.childCount > 0)

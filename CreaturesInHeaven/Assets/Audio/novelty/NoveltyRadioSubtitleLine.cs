@@ -12,23 +12,27 @@ public class NoveltyRadioSubtitleLine : UdonSharpBehaviour
 
     int timerID = 0;
 
-    public void _Initialize(NoveltyRadioEntry entry, int i, bool startFaded, bool replace)
+    NoveltyRadio radio;
+
+    public void _Initialize(NoveltyRadio radio, NoveltyRadioEntry entry, int i, bool startFaded, bool replace)
     {
+        this.radio = radio;
+
         timerID++;
         if (!startFaded)
             SendCustomEventDelayedSeconds(nameof(_Fade), entry.cueDuration[i]);
 
-        this.title.text = entry.cueTitle[i];
-        this.title.color = entry.cueTitleColor[i];
+        if (!replace)
+        {
+            title.text = entry.cueTitle[i];
+            title.color = entry.cueTitleColor[i];
+        }
 
-        if (replace)
-            this.title.text = "";
+        text.text = entry.cueText[i];
 
-        this.text.text = entry.cueText[i];
-
-        this.text.color = new Color(1.0f, 1.0f, 1.0f, 0.5f);
+        text.color = radio.TextColor;
         if (startFaded)
-            this.text.color = new Color(0.5f, 0.5f, 0.5f, 0.5f);
+            text.color = radio.FadeColor;
     }
 
     public void _Fade()
@@ -36,6 +40,6 @@ public class NoveltyRadioSubtitleLine : UdonSharpBehaviour
         timerID--;
 
         if(timerID == 0) // all events have been consumed
-            this.text.color = new Color(0.5f, 0.5f, 0.5f, 0.5f);
+            text.color = radio.FadeColor;
     }
 }

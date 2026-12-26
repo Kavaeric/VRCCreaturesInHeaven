@@ -24,7 +24,7 @@ public struct MomentBakeParams
 
 #if BAKERY_INCLUDED
     // Returns an error string if the params are not ready to bake, or null if valid.
-    public string Validate(Animator animator, LightVolume volume)
+    public string Validate(Animator animator, LightVolumeInstance volume)
     {
         if (animator == null) return "Assign an Animator to bake.";
         if (Clip == null)     return "Assign an Animation Clip to bake.";

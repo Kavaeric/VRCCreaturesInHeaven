@@ -26,7 +26,7 @@ public class MomentEWinBaker : EditorWindow
 {
     // --- Window state ---------------------------------------------------
 
-    LightVolume _targetVolume;
+    LightVolumeInstance _targetVolume;
 
     // Bake params read from the ALV component on volume select. Read-only here; Setup window owns writes.
     MomentBakeParams _params;
@@ -179,11 +179,11 @@ public class MomentEWinBaker : EditorWindow
 
         // --- Target volume ---
         _volumeField = rootVisualElement.Q<ObjectField>("volume-field");
-        _volumeField.objectType = typeof(LightVolume);
+        _volumeField.objectType = typeof(LightVolumeInstance);
         _volumeField.value = _targetVolume;
         _volumeField.RegisterValueChangedCallback(e =>
         {
-            _targetVolume = e.newValue as LightVolume;
+            _targetVolume = e.newValue as LightVolumeInstance;
             LoadParamsFromALV();
             LoadFlipbookState();
             UpdateUI();
@@ -344,7 +344,7 @@ public class MomentEWinBaker : EditorWindow
         // ceases to exist and the ObjectField returns null. Skip the re-read so we keep the cached
         // state; during baking, _baking itself serves as the "volume is present" signal.
         if (!_baking)
-            _targetVolume = _volumeField?.value as LightVolume;
+            _targetVolume = _volumeField?.value as LightVolumeInstance;
 
         bool hasVolume = _baking || _targetVolume != null;
         _showWithVolume.style.display = hasVolume ? DisplayStyle.Flex : DisplayStyle.None;
@@ -670,7 +670,7 @@ public class MomentEWinBaker : EditorWindow
         Animator animator = MomentSceneQuery.FindByPath<Animator>(_animatorPath);
         if (animator == null) { AbortBake("Animator lost after scene reload!"); return false; }
 
-        LightVolume volume = MomentSceneQuery.FindByPath<LightVolume>(_targetVolumePath);
+        LightVolumeInstance volume = MomentSceneQuery.FindByPath<LightVolumeInstance>(_targetVolumePath);
         if (volume == null) { AbortBake("Target LightVolume lost after scene reload!"); return false; }
 
         _animator = animator;
@@ -718,8 +718,8 @@ public class MomentEWinBaker : EditorWindow
         _bakeEstimator.RecordSample(renderSeconds);
         int snapshotIndex = _snapshotQueue[_queuePosition];
 
-        BakeryVolume bv = _targetVolume.BakeryVolume;
-        if (bv.bakedTexture0 == null || bv.bakedTexture1 == null || bv.bakedTexture2 == null)
+        BakeryVolume bv = _targetVolume.BakeryVolume as BakeryVolume;
+        if (bv == null || bv.bakedTexture0 == null || bv.bakedTexture1 == null || bv.bakedTexture2 == null)
         {
             AbortBake($"BakeryVolume textures are null after bake on snapshot {snapshotIndex}. Check Bakery output.");
             return;

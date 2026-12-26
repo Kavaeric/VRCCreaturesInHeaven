@@ -7,7 +7,7 @@ using VRCLightVolumes;
 public static class MomentCRTSetup
 {
     // Creates or reconfigures the CRT and material assets for a MomentAnimatedLightVolume,
-    // then registers the CRT with the scene's LightVolumeSetup post-processor chain.
+    // then registers the CRT with the scene's LightVolumeManager post-processor chain.
     public static void SetupCRT(MomentAnimatedLightVolume alv)
     {
         // Mirror the Light Volumes package convention: store generated assets
@@ -49,7 +49,7 @@ public static class MomentCRTSetup
             AssetDatabase.CreateAsset(crt, crtPath);
         }
 
-        // Configure the CRT. The LightVolumeSetup will enforce these too, but set
+        // Configure the CRT. The LightVolumeManager will enforce these too, but set
         // them here so the asset is in the right state before the scene is run.
         crt.dimension      = UnityEngine.Rendering.TextureDimension.Tex3D;
         crt.graphicsFormat = GraphicsFormat.R16G16B16A16_SFloat;
@@ -58,17 +58,17 @@ public static class MomentCRTSetup
 
         alv.Crt = crt;
 
-        // Register with the LightVolumeSetup post-processor chain.
-        LightVolumeSetup setup = Object.FindObjectOfType<LightVolumeSetup>();
-        if (setup != null)
+        // Register with the LightVolumeManager post-processor chain.
+        LightVolumeManager manager = Object.FindObjectOfType<LightVolumeManager>();
+        if (manager != null)
         {
-            setup.RegisterPostProcessorCRT(crt);
-            EditorUtility.SetDirty(setup);
-            Debug.Log($"[Moment] Registered CRT with LightVolumeSetup on '{setup.gameObject.name}'.");
+            manager.RegisterPostProcessorCRT(crt);
+            EditorUtility.SetDirty(manager);
+            Debug.Log($"[Moment] Registered CRT with LightVolumeManager on '{manager.gameObject.name}'.");
         }
         else
         {
-            Debug.LogWarning("[Moment] No LightVolumeSetup found in scene. Register the CRT manually by adding it to the list of AtlasPostProcessors in the scene's Light Volume Manager.");
+            Debug.LogWarning("[Moment] No LightVolumeManager found in scene. Register the CRT manually by adding it to the list of AtlasPostProcessors in the scene's Light Volume Manager.");
         }
 
         EditorUtility.SetDirty(alv);

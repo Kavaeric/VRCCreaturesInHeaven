@@ -22,7 +22,7 @@ public class MomentEWinSetup : EditorWindow
 {
     // --- Setup fields (mirrored to alv.Bake* on save) -------------------
 
-    LightVolume _targetVolume;
+    LightVolumeInstance _targetVolume;
     Animator _animator;
     MomentBakeParams _params = new MomentBakeParams { EndFrame = -1, SnapshotCount = 8 };
     MomentALVSHMode   _shMode   = MomentALVSHMode.MonoL1;
@@ -64,13 +64,13 @@ public class MomentEWinSetup : EditorWindow
     static void Open() => GetWindow<MomentEWinSetup>("Set up ALV");
 
     // Allows other windows (the baker) to focus this window with a specific volume pre-selected.
-    public static void OpenWithVolume(LightVolume volume)
+    public static void OpenWithVolume(LightVolumeInstance volume)
     {
         var win = GetWindow<MomentEWinSetup>("Set up ALV");
         win.SetTargetVolume(volume);
     }
 
-    void SetTargetVolume(LightVolume volume)
+    void SetTargetVolume(LightVolumeInstance volume)
     {
         _targetVolume = volume;
         _volumeField?.SetValueWithoutNotify(volume);
@@ -102,11 +102,11 @@ public class MomentEWinSetup : EditorWindow
 
         // --- Target volume ---
         _volumeField = rootVisualElement.Q<ObjectField>("volume-field");
-        _volumeField.objectType = typeof(LightVolume);
+        _volumeField.objectType = typeof(LightVolumeInstance);
         _volumeField.value = _targetVolume;
         _volumeField.RegisterValueChangedCallback(e =>
         {
-            _targetVolume = e.newValue as LightVolume;
+            _targetVolume = e.newValue as LightVolumeInstance;
             if (_targetVolume != null) LoadFromALV();
             UpdateUI();
         });
@@ -270,7 +270,7 @@ public class MomentEWinSetup : EditorWindow
         if (_setupBtn == null) return;
 
         // Re-read the field in case the referenced object was deleted or the scene changed.
-        _targetVolume = _volumeField?.value as LightVolume;
+        _targetVolume = _volumeField?.value as LightVolumeInstance;
 
         _showWithVolume.style.display = _targetVolume != null ? DisplayStyle.Flex : DisplayStyle.None;
         _hideWithVolume.style.display = _targetVolume != null ? DisplayStyle.None : DisplayStyle.Flex;
@@ -385,7 +385,7 @@ public class MomentEWinSetup : EditorWindow
         // 1. Save params onto the component first so anything downstream reads canonical values.
         SaveToALV();
 
-        // 2. Provision CRT + material and register with the scene's LightVolumeSetup.
+        // 2. Provision CRT + material and register with the scene's LightVolumeManager.
         MomentCRTSetup.SetupCRT(alv);
 
         // 3. Create the blank atlas asset at the chosen path with the chosen format.

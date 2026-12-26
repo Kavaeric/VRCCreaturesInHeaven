@@ -211,9 +211,6 @@ public class MomentAnimatedLightVolume : UdonSharpBehaviour
         if (Crt == null || TargetVolume == null || FlipbookTextures == null || FlipbookTextures.Length == 0) return;
 
         // Switch the CRT to OnDemand so it stops issuing a draw call per slice every frame.
-        // LightVolumeSetup forces Realtime when it (re)builds the post-processor chain, but
-        // that only runs in the editor at bake time — at runtime we own the update cadence
-        // and only need to refresh the atlas when our inputs actually change.
         Crt.updateMode = CustomRenderTextureUpdateMode.OnDemand;
 
         _animator = AnimatorSource;
@@ -223,12 +220,17 @@ public class MomentAnimatedLightVolume : UdonSharpBehaviour
         _hasFlipbookParam  = _animator != null && FlipbookIndexParameter != "";
 
         // Push static properties, though only if the volume or texture changes.
-        _mat.SetVector("_UvwMin0", TargetVolume.BoundsUvwMin0);
-        _mat.SetVector("_UvwMax0", TargetVolume.BoundsUvwMax0);
-        _mat.SetVector("_UvwMin1", TargetVolume.BoundsUvwMin1);
-        _mat.SetVector("_UvwMax1", TargetVolume.BoundsUvwMax1);
-        _mat.SetVector("_UvwMin2", TargetVolume.BoundsUvwMin2);
-        _mat.SetVector("_UvwMax2", TargetVolume.BoundsUvwMax2);
+        // The region size is packed into the W components of the min corners.
+        Vector4 uvwMin0 = TargetVolume.BoundsUvwMin0;
+        Vector4 uvwMin1 = TargetVolume.BoundsUvwMin1;
+        Vector4 uvwMin2 = TargetVolume.BoundsUvwMin2;
+        Vector4 uvwSize = new Vector4(uvwMin0.w, uvwMin1.w, uvwMin2.w, 0f);
+        _mat.SetVector("_UvwMin0", uvwMin0);
+        _mat.SetVector("_UvwMax0", uvwMin0 + uvwSize);
+        _mat.SetVector("_UvwMin1", uvwMin1);
+        _mat.SetVector("_UvwMax1", uvwMin1 + uvwSize);
+        _mat.SetVector("_UvwMin2", uvwMin2);
+        _mat.SetVector("_UvwMax2", uvwMin2 + uvwSize);
 
         _mat.SetInt("_BlendMode", (int)Blending);
         _blendMode = Blending;

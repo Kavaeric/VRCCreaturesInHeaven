@@ -19,7 +19,7 @@ public class MomentEInsAnimatedLightVolume : Editor
     ComputeBuffer _argsBuf;
     Mesh _previewMesh;
     Material _previewMaterial;
-    LightVolume _prevLV;
+    LightVolumeInstance _prevLV;
     Vector3Int _prevRes;
     Texture3D _prevPreviewTexture;
     int _prevPreviewSnapshot = -1;
@@ -34,6 +34,7 @@ public class MomentEInsAnimatedLightVolume : Editor
     void OnDisable()
     {
         ReleasePreviewBuffers();
+        if (_previewMesh != null) DestroyImmediate(_previewMesh);
     }
 
     void ReleasePreviewBuffers()
@@ -179,14 +180,10 @@ public class MomentEInsAnimatedLightVolume : Editor
             // Slice controls. Only shown when a target volume is assigned so we know the resolution.
             if (alv.TargetVolume != null)
             {
-                LightVolume lv = alv.TargetVolume.GetComponent<LightVolume>();
-                if (lv != null)
-                {
-                    Vector3Int res = lv.Resolution;
-                    DrawSliceRow("Slice X", ref _sliceX, ref _sliceXVal, res.x);
-                    DrawSliceRow("Slice Y", ref _sliceY, ref _sliceYVal, res.y);
-                    DrawSliceRow("Slice Z", ref _sliceZ, ref _sliceZVal, res.z);
-                }
+                Vector3Int res = alv.TargetVolume.Resolution;
+                DrawSliceRow("Slice X", ref _sliceX, ref _sliceXVal, res.x);
+                DrawSliceRow("Slice Y", ref _sliceY, ref _sliceYVal, res.y);
+                DrawSliceRow("Slice Z", ref _sliceZ, ref _sliceZVal, res.z);
             }
         }
 
@@ -297,15 +294,14 @@ public class MomentEInsAnimatedLightVolume : Editor
     {
         MomentAnimatedLightVolume alv = (MomentAnimatedLightVolume)target;
         if (!alv.PreviewVoxels) return;
-        if (alv.TargetVolume == null) return;
 
-        LightVolume lv = alv.TargetVolume.GetComponent<LightVolume>();
+        LightVolumeInstance lv = alv.TargetVolume;
         if (lv == null) return;
 
         Vector3Int res = lv.Resolution;
-        Vector3 pos = lv.GetPosition();
-        Quaternion rot = lv.GetRotation();
-        Vector3 scl = lv.GetScale();
+        Vector3 pos = LightVolumeTools.GetPosition(lv);
+        Quaternion rot = LightVolumeTools.GetRotation(lv);
+        Vector3 scl = LightVolumeTools.GetScale(lv);
 
         int previewIdx = ResolvePreviewFlipbook(alv);
         Texture3D tex = previewIdx >= 0 ? alv.FlipbookTextures[previewIdx] : null;
@@ -410,7 +406,7 @@ public class MomentEInsAnimatedLightVolume : Editor
         }
 
         if (_previewMesh == null)
-            _previewMesh = LVUtils.GenerateIcoSphere(0.5f, 0);
+            _previewMesh = CreateIcosahedron(0.5f);
 
         if (_previewMaterial == null)
             _previewMaterial = new Material(Shader.Find("Hidden/Moment/ALVPreview"));
@@ -426,9 +422,39 @@ public class MomentEInsAnimatedLightVolume : Editor
             _previewMesh.GetIndexCount(0), (uint)_posBuf.count,
             _previewMesh.GetIndexStart(0), (uint)_previewMesh.GetBaseVertex(0), 0u });
 
-        Bounds bounds = LVUtils.BoundsFromTRS(lv.GetMatrixTRS());
+        Bounds bounds = LVUtils.BoundsFromTRS(LightVolumeTools.GetMatrixTRS(lv));
         Graphics.DrawMeshInstancedIndirect(_previewMesh, 0, _previewMaterial, bounds, _argsBuf,
             0, null, ShadowCastingMode.Off, false, alv.gameObject.layer);
+    }
+
+    // Low-poly ball drawn at each voxel.
+    static Mesh CreateIcosahedron(float radius)
+    {
+        float t = (1f + Mathf.Sqrt(5f)) / 2f;
+        Vector3[] normals =
+        {
+            new Vector3(-1,  t,  0), new Vector3( 1,  t,  0), new Vector3(-1, -t,  0), new Vector3( 1, -t,  0),
+            new Vector3( 0, -1,  t), new Vector3( 0,  1,  t), new Vector3( 0, -1, -t), new Vector3( 0,  1, -t),
+            new Vector3( t,  0, -1), new Vector3( t,  0,  1), new Vector3(-t,  0, -1), new Vector3(-t,  0,  1),
+        };
+        Vector3[] vertices = new Vector3[normals.Length];
+        for (int i = 0; i < normals.Length; i++)
+        {
+            normals[i]  = normals[i].normalized;
+            vertices[i] = normals[i] * radius;
+        }
+
+        Mesh mesh = new Mesh { name = "Moment Voxel Preview", hideFlags = HideFlags.HideAndDontSave };
+        mesh.vertices  = vertices;
+        mesh.normals   = normals;
+        mesh.triangles = new int[]
+        {
+            0, 11, 5,   0, 5, 1,    0, 1, 7,    0, 7, 10,   0, 10, 11,
+            1, 5, 9,    5, 11, 4,   11, 10, 2,  10, 7, 6,   7, 1, 8,
+            3, 9, 4,    3, 4, 2,    3, 2, 6,    3, 6, 8,    3, 8, 9,
+            4, 9, 5,    2, 4, 11,   6, 2, 10,   8, 6, 7,    9, 8, 1,
+        };
+        return mesh;
     }
 
 }

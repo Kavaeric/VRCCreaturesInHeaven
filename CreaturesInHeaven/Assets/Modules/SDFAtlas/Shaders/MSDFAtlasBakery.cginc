@@ -56,8 +56,6 @@ void MSDFBakeryMonoSH(inout float3 diffuseColor, out float3 specularColor,
 
     #if defined(BAKERY_SHNONLINEAR)
         // Evaluated on luminance rather than per channel, then applied as a single scale.
-        // Bakery does it this way because three separate Geomerics evaluations cost three
-        // times as much and the hue barely differs between them.
         float lumaL0 = dot(L0, 1);
         float lumaL1x = dot(L1x, 1);
         float lumaL1y = dot(L1y, 1);
@@ -85,8 +83,8 @@ void MSDFBakeryMonoSH(inout float3 diffuseColor, out float3 specularColor,
         float NdotH = saturate(dot(normal, halfDir));
         float spec = GGXTerm(NdotH, roughness);
 
-        // Evaluate the SH along the dominant direction rather than the normal: this is the
-        // radiance arriving from where the highlight is being reflected from.
+        // Evaluate the SH along the dominant direction rather than the normal.
+        // This is the radiance arriving from where the highlight is being reflected from.
         sh = L0 + dominantDir.x * L1x + dominantDir.y * L1y + dominantDir.z * L1z;
 
         specularColor = max(spec * sh, 0.0);

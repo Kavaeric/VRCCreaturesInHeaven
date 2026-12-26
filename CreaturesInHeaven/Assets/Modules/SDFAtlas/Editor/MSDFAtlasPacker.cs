@@ -220,11 +220,7 @@ public static class MSDFAtlasPacker
     // --- Texture output ---------------------------------------------------
 
     // Converts the packed float buffer into an RGB24 texture.
-    //
-    // Linear, not sRGB: these are distances, and gamma-encoding them would warp the field
-    // and shift every edge. This matters more for MSDF than for single-channel, because the
-    // median of three gamma-warped values is not the gamma-warped median -- the corner
-    // reconstruction would be wrong, not merely offset.
+    // Linear, not sRGB. Remember these are distances.
     static Texture2D ToTexture(float[] atlas, int width, int height)
     {
         var texture = new Texture2D(width, height, TextureFormat.RGB24, mipChain: false, linear: true);
@@ -274,12 +270,7 @@ public static class MSDFAtlasPacker
     }
 
     // Configures the importer for multi-channel distance data.
-    //
-    // Compression is the setting that matters most here and is the easiest to get wrong.
-    // Block compression works by approximating a block's colours along a line in RGB space,
-    // which is exactly wrong for MSDF: the three channels are independent distance fields,
-    // not correlated colour, so DXT smears them into each other and destroys the channel
-    // disagreement that encodes corners. Uncompressed, always.
+    // Keep this as uncompressed or block compression messes up the data.
     static void ApplyImportSettings(string assetPath, SDFAtlasInfo info)
     {
         var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;

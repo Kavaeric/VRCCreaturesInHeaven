@@ -11,18 +11,18 @@ Material:
   m_Shader: {fileID: 4800000, guid: 338d5c80db49dbb4a891dd95cc25884b, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _BAKERY_MONOSH
+  - _VRCLV
   m_InvalidKeywords:
   - BAKERY_LMSPEC
   - BAKERY_MONOSH
   - _BICUBIC_SAMPLING_ON
-  - _LIGHTMAPSPECULAR
   - _METALLICGLOSSMAP
   - _NORMALMAP
   - _NORMALMAP_ON
   - _REFLECTIONS_ON
   - _SPECGLOSSMAP
-  - _VRCLV
   - _WORKFLOW_PACKED_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -258,7 +258,7 @@ Material:
     - _AudioLinkMax: 1
     - _AudioLinkMin: 0
     - _BAKERY_LMSPEC: 1
-    - _BAKERY_MONOSH: 0
+    - _BAKERY_MONOSH: 1
     - _BAKERY_SHNONLINEAR: 0
     - _Bakery: 3
     - _BakeryLMSpecStrength: 0.5
@@ -344,7 +344,7 @@ Material:
     - _LightVolumeSpecularityStrength: 1
     - _LightVolumeStrength: 1
     - _LightVolumesToggle: 1
-    - _LightmapSpecular: 1
+    - _LightmapSpecular: 0
     - _LightmapSpecularMaxSmoothness: 0.9
     - _MaterialDebugMode: 0
     - _MaterialResetCheck: 1

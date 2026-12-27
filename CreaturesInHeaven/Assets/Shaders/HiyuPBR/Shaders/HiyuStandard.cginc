@@ -158,13 +158,17 @@
         diffuseLight *= 1.0 - metallic;
 
         float3 surfaceRadiance = diffuseLight;
+        
+        float3 f0 = SpecularColor(substrate_color,  metallic);
 
         float3 ambientDiffuse = 0;
         float3 lightmapForSpecOcclusion = 0;
         float3 lightmapColor = 0;
+        float3 lightmapSpecular = 0;
         float3 realtimeColor = 0;
         #ifdef UNITY_PASS_FORWARDBASE
-            #if UNITY_SHOULD_SAMPLE_SH
+
+            #if UNITY_SHOULD_SAMPLE_SH && !defined(_VRCLV) // VRC LightVolumes replaces SH9
                 ambientDiffuse += ShadeSH9(half4(d.normal, 1));
                 lightmapForSpecOcclusion += ambientDiffuse;
                 ambientDiffuse *= occlusion;
@@ -175,19 +179,36 @@
                 // Static lightmaps
                 lightmapUV.xy = i.uvs01.zw* unity_LightmapST.xy + unity_LightmapST.zw;
                 lightmapUV.zw = 0;
-                lightmapColor = DecodeLightmap(UNITY_SAMPLE_TEX2D(unity_Lightmap, lightmapUV.xy));
+
+                float3 lightmapColorRaw = DecodeLightmap(UNITY_SAMPLE_TEX2D(unity_Lightmap, lightmapUV.xy));
+                lightmapColor = lightmapColorRaw;
                 float3 backLightmapColor = lightmapColor;
 
                 #ifdef DIRLIGHTMAP_COMBINED
                     fixed4 bakedDir = UNITY_SAMPLE_TEX2D_SAMPLER(unity_LightmapInd, unity_Lightmap, lightmapUV.xy);
-                    backLightmapColor = DecodeDirectionalLightmap(lightmapColor, bakedDir, -d.normal);
                     lightmapColor = DecodeDirectionalLightmap(lightmapColor, bakedDir, d.normal);
+
+                    // Bakery Mono SH
+                    #ifdef _BAKERY_MONOSH
+                        float3 dominantDir = bakedDir.xyz;
+                        float3 L0 = lightmapColorRaw.xyz;
+                        float3 nL1 = bakedDir.xyz * 2 - 1;
+                        lightmapColor = max(L0 * (1 + 2 * dot(nL1, d.normal)), 0);
+                        //#ifdef _LIGHTMAPSPECULAR
+                            float focus = saturate(length(nL1));
+                            half3 halfDir = Unity_SafeNormalize(normalize(nL1) - (-d.viewDir));
+                            half nh = saturate(dot(d.normal, halfDir));
+                            half spec = GGXTerm(nh, roughness*roughness);
+                            lightmapSpecular = max(spec * L0 * (1 + 2 * dot(nL1, nL1)), 0) * f0;
+                        //#endif
+                    #endif
                 #endif
                 ambientDiffuse += lightmapColor;
+
             #endif
             
             #ifdef DYNAMICLIGHTMAP_ON
-                // Dynamic lightmaps
+                // Dynamic lightmaps (enlighten?)
                 lightmapUV.zw = i.uvs23.xy * unity_DynamicLightmapST.xy + unity_DynamicLightmapST.zw;
                 fixed4 realtimeColorTex = UNITY_SAMPLE_TEX2D(unity_DynamicLightmap, lightmapUV.zw);
                 realtimeColor = DecodeRealtimeLightmap (realtimeColorTex);
@@ -200,26 +221,43 @@
                 #endif
             #endif
 
+            // VRC Light volume
+            #if defined(_VRCLV)
+                float3 lvL0, lvL1r, lvL1g, lvL1b;
+                float3 lvSpecular = 0;
+                float smoothness = 1 - roughness;
+                #if defined(LIGHTMAP_ON) || defined(DYNAMICLIGHTMAP_ON)
+                    LightVolumeAdditiveSHSpecular(d.worldPos, lvL0, lvL1r, lvL1g, lvL1b, lvSpecular, f0, smoothness, d.normal, d.viewDir);
+                #else
+                    LightVolumeSHSpecular(d.worldPos, lvL0, lvL1r, lvL1g, lvL1b, lvSpecular, f0, smoothness, d.normal, d.viewDir);
+                #endif
+
+                float3 lvDiffuse = max(LightVolumeEvaluate(d.normal, lvL0, lvL1r, lvL1g, lvL1b), 0);
+                ambientDiffuse += lvDiffuse;
+                lightmapForSpecOcclusion += lvDiffuse;
+                lightmapSpecular += lvSpecular;
+            #endif
+
             ambientDiffuse *= 1.0 - metallic;
             ambientDiffuse *= substrate_color * occlusion;
             surfaceRadiance += ambientDiffuse;
         #endif
 
         //  Specular
-        float3 f0 = SpecularColor(substrate_color,  metallic);
         float3 specular = ShadeSpecular(dots, roughness, f0) * directLight.color;
         float lightmap_specular_occlusion = 1;
         float3 environmentSpecularLight = 0;
         #ifdef UNITY_PASS_FORWARDBASE
-
             #if defined(LIGHTMAP_ON)
                 lightmapForSpecOcclusion += lightmapColor;
             #endif
 
+            specular += lightmapSpecular * occlusion;
+
             #ifdef DYNAMICLIGHTMAP_ON
                 lightmapForSpecOcclusion += realtimeColor;
             #endif
-
+            
             lightmap_specular_occlusion = SpecularOcclusionMask(lightmapForSpecOcclusion);
             environmentSpecularLight = ShadeEnvironmentSpecular(d, dots, roughness, f0, surfaceRadiance, lightmap_specular_occlusion);
             environmentSpecularLight *= occlusion;
@@ -228,7 +266,6 @@
         float3 finalColor = diffuseLight + specular;
 
         #ifdef UNITY_PASS_FORWARDBASE
-
             float3 originPos = mul(unity_ObjectToWorld, float4(0,0,0,1)).xyz;
             
             //  Emissive Light

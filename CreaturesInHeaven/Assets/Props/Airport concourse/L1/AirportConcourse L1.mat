@@ -13,7 +13,6 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _BAKERY_MONOSH
-  - _LIGHTMAPSPECULAR
   - _METALLICGLOSSMAP
   - _NORMALMAP
   - _SPECGLOSSMAP
@@ -328,7 +327,7 @@ Material:
     - _LightVolumeSpecularityStrength: 1
     - _LightVolumeStrength: 1
     - _LightVolumesToggle: 1
-    - _LightmapSpecular: 1
+    - _LightmapSpecular: 0
     - _LightmapSpecularMaxSmoothness: 0.9
     - _MaterialDebugMode: 0
     - _MaterialResetCheck: 1
@@ -459,7 +458,7 @@ Material:
     - _UVVertexMaskSwizzle: 0
     - _UnityFogToggle: 0
     - _VRCLV: 1
-    - _VRCLVSurfaceBias: 0.05
+    - _VRCLVSurfaceBias: 0.007
     - _VRSSR: 1
     - _VertexBaseColor: 1
     - _VertexManipulationToggle: 0

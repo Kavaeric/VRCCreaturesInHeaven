@@ -20,19 +20,31 @@ Shader "Hiyu/Hiyu PBR"
         _OcclusionStrength ("Ambient Occlusion Strength", Range(0, 1)) = 1.0
         _SpecularOcclusion ("Specular Occlusion from Lightmap", Range(0, 1)) = 1.0
         _ClearCoat ("Clear Coat", Range(0, 1)) = 0
+        
+        [Toggle(_BAKERY_MONOSH)] _BAKERY_MONOSH ("_BAKERY_MONOSH", Range(0, 1)) = 0
+        [Toggle(_VRCLV)] _VRCLV ("VRC Light Volumes", Int) = 0
     }
     SubShader
     {
         CGINCLUDE
+
+        #pragma shader_feature_local _BAKERY_MONOSH
+        #pragma shader_feature_local _VRCLV
+
         #include "UnityCG.cginc"
         #include "AutoLight.cginc"
         #include "UnityLightingCommon.cginc"
         #include "UnityMetaPass.cginc"
         #include "UnityStandardBRDF.cginc"
+#if defined(_VRCLV)
+        #include "Packages/red.sim.lightvolumes/Shaders/LightVolumes.cginc"
+#endif
         #include "HiyuIncludes.cginc"
         #include "HiyuSurface.cginc"
         #include "HiyuStandard.cginc"
+
         #pragma multi_compile_instancing
+        
         #pragma target 3.5
         ENDCG
 
